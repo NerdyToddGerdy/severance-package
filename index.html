@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Severance Package</title>
+<meta name="claude:search" content="A one-on-one fighting game played in the browser. The player picks an office worker with a medieval weapon and battles nine job-stealing AI robots in best-of-three rounds, with special moves, timed dodges, unlockable fighters and comic finishers on both sides. Flat, bold cartoon look with busy parallax backgrounds, keyboard and touch controls. Also: versus fighter, beat them up, battle axe game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
+<style>
+:root{--ink:#2b1030;--hot:#ff5f3c;--sun:#ffd23f;--paper:#fff6e6;--teal:#12a5a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--ink);color:var(--ink);font:500 17px/1.4 "Barlow Semi Condensed","Arial Narrow",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.go{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#view{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#corner{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}
+#corner button{background:var(--ink);color:var(--paper);padding:0 14px;border-radius:4px;opacity:.85}
+.screen{position:absolute;inset:0;z-index:5;overflow:auto;display:none}
+.screen.on{display:flex}
+.go{background:var(--ink);color:var(--paper);padding:14px 26px;font-size:20px;border-radius:4px;box-shadow:0 5px 0 var(--hot)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--hot)}
+.alt{background:var(--paper);padding:10px 20px;border-radius:4px;font-weight:700}
+</style>
+<div id="app"><div id="view"><canvas id="cv" aria-label="Fight arena"></canvas>
+<div id="corner"><button id="mute">Sound on</button><button id="pause">Pause</button></div>
+
+<style>
+#title{flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,48px)}
+#title h1{font-size:clamp(38px,8vw,92px);color:var(--paper);line-height:1.02;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#title p{display:inline-block;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:4px;margin:14px 0 0;font-size:20px;font-weight:700;max-width:25em}
+#title .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+</style>
+<section id="title" class="screen on"><div><h1>Severance<br>Package</h1><p>The robots took your job. You brought a battle axe.</p></div>
+<div class="row"><button class="go" id="start">Clock in</button></div></section>
+
+<style>
+#select{background:var(--sun);flex-direction:column;gap:16px;padding:clamp(16px,3vw,36px)}
+#select h2{font-size:clamp(28px,4.5vw,46px)}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:1 0 auto}
+#cards button{background:var(--c);padding:0 0 14px;text-align:left;border-radius:4px;display:flex;flex-direction:column;overflow:hidden;color:var(--ink)}
+#cards button[aria-pressed=true]{outline:6px solid var(--ink);outline-offset:0}
+#cards canvas{width:100%;height:0;flex:1 0 clamp(96px,17vh,200px);display:block}
+#cards .lock{opacity:.75;cursor:default;justify-content:flex-end}
+#cards h3{font-size:21px;padding:10px 12px 0}
+#cards span{padding:2px 12px 0;display:block;line-height:1.25}
+#cards b{font-weight:700}
+#diff{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#diff button{background:var(--paper);padding:0 16px;border-radius:4px;font-weight:700}
+#diff button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.foot{position:sticky;bottom:calc(-1*clamp(16px,3vw,36px));padding:10px 0 clamp(16px,3vw,36px);margin-bottom:calc(-1*clamp(16px,3vw,36px));background:inherit;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+@media(max-width:640px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards canvas{flex-basis:110px}}
+</style>
+<section id="select" class="screen"><h2>Who's had enough?</h2><div id="cards"></div>
+<div class="foot"><div id="diff" role="group" aria-label="Difficulty"></div><button class="go" id="pick">Fight</button></div></section>
+
+<style>
+#next{background:var(--hot);flex-direction:column;gap:14px;padding:clamp(16px,3vw,36px)}
+#next .duo{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+#next canvas{width:100%;height:min(38vh,400px);display:block}
+#next h2{font-size:clamp(32px,6vw,64px)}
+#next p{font-size:20px;margin:10px 0;max-width:26em}
+#ladder{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0}
+#ladder li{background:#ffffff40;padding:7px 6px;font-weight:700;font-size:14px;text-align:center;border-radius:3px;line-height:1.15}
+#ladder li.done{text-decoration:line-through;background:#2b103030}#ladder li.now{background:var(--ink);color:var(--paper)}
+#next #news{background:var(--sun);padding:8px 14px;border-radius:4px;font-weight:700;margin:0;align-self:start}
+#fhint{font-weight:700}
+.mv{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:left;width:min(100%,860px)}
+.mv div{background:var(--ink);color:var(--paper);padding:8px 12px;border-radius:4px}.mv dt{font-weight:700;color:var(--sun);line-height:1.2}.mv dd{margin:2px 0 0;font-size:15px;line-height:1.25}
+@media(max-width:640px){.mv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#next .duo{grid-template-columns:1fr;gap:4px}#next canvas{height:24vh}#ladder{grid-template-columns:repeat(5,minmax(0,1fr))}#ladder li{font-size:13px;padding:5px 2px}}
+</style>
+<section id="next" class="screen"><p id="news" hidden></p><ol id="ladder"></ol><div class="duo"><canvas id="foe"></canvas><div><h2 id="fname"></h2><p id="fjob"></p><p id="fsay"></p><p id="fhint"></p></div></div><div id="mv"></div>
+<div class="foot"><span></span><button class="go" id="fight">Fight</button></div></section>
+
+<style>
+#end{background:#2b1030d9;color:var(--paper);flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px}#em:empty,#ep:empty{display:none}
+#end h2{font-size:clamp(32px,6vw,60px)}#end p{margin:0;font-size:20px;max-width:30em}
+#end .go{background:var(--sun);color:var(--ink)}#end .alt{color:var(--ink)}
+#end .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+</style>
+<section id="end" class="screen"><h2 id="eh"></h2><p id="ep"></p><div id="em"></div><div class="row"><button class="go" id="e1"></button><button class="alt" id="e2"></button></div></section>
+
+<style>
+#cont{background:var(--ink);color:var(--paper);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+#cont h2{font-size:clamp(34px,7vw,68px)}#cont p{margin:0;font-size:20px}
+#cont .duo{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
+#sad{width:min(46vw,300px);height:min(40vh,320px)}
+#num{font:400 clamp(110px,26vw,230px)/1 "Dela Gothic One",Impact,sans-serif;color:var(--sun);width:1.5em}
+#cont .go{background:var(--sun);color:var(--ink)}#cont .alt{color:var(--ink)}#cont .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+</style>
+<section id="cont" class="screen"><h2>Continue?</h2><p id="cq"></p><div class="duo"><canvas id="sad"></canvas><div id="num" role="timer">10</div></div><div class="row"><button class="go" id="c1">Keep fighting</button><button class="alt" id="c2">Give up</button></div></section>
+</div>
+<style>
+#pad{display:none;background:var(--ink);padding:12px;justify-content:space-between;gap:12px;touch-action:none}
+#pad div{display:grid;grid-template-columns:repeat(3,58px);gap:8px}
+#pad div:last-child{grid-template-columns:repeat(2,74px)}
+#pad button{height:58px;border-radius:6px;background:#5b3560;color:var(--paper);font-weight:700;touch-action:none;padding:0;font-size:16px}
+#pad .hot{background:#ff2d2d;color:#fff}#pad .r{background:var(--hot);color:var(--ink)}#pad .y{background:var(--sun);color:var(--ink)}
+body.touch.play #pad{display:flex}
+@media(max-width:360px){#pad div{grid-template-columns:repeat(3,50px)}#pad div:last-child{grid-template-columns:repeat(2,64px)}}
+@media(orientation:landscape){body.touch.play #pad{position:fixed;left:0;right:0;bottom:0;background:none;pointer-events:none;z-index:3}#pad button{pointer-events:auto;opacity:.8}body.touch #corner{bottom:auto;top:84px}}
+</style>
+<div id="pad"><div><i></i><button data-k="up">Jump</button><i></i><button data-k="left" aria-label="Left">◀</button><button data-k="block" id="blk">Block</button><button data-k="right" aria-label="Right">▶</button></div>
+<div><button data-k="light" class="y">Jab</button><button data-k="special" class="y">Throw</button><button data-k="heavy" class="r" style="grid-column:span 2">Swing</button></div></div>
+</div>
+<script src="js/cast.js"></script>
+<script src="js/art.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/finishers.js"></script>
+<script src="js/main.js"></script>
+</body></html>
