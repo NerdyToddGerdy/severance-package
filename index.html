@@ -2,6 +2,17 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Severance Package</title>
+<meta name="description" content="A free browser fighting game. Pick a fired office worker with a medieval weapon and take on nine AI robots, best of three rounds each.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Severance Package">
+<meta property="og:description" content="The robots took your job. You brought a battle axe.">
+<meta property="og:url" content="https://nerdytoddgerdy.github.io/severance-package/">
+<meta property="og:image" content="https://nerdytoddgerdy.github.io/severance-package/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A fired office worker swings a battle axe at a robot in an accountant's visor.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232b1030'/%3E%3Cpath d='M20 5L10 28' stroke='%23ffd23f' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M18 7C12 3 7 5 5 11c4-1 7 0 10 4zM19 8c6 0 9 4 8 10-3-3-6-4-11-3z' fill='%23fff6e6'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A one-on-one fighting game played in the browser. The player picks an office worker with a medieval weapon and battles nine job-stealing AI robots in best-of-three rounds, with special moves, timed dodges, unlockable fighters and comic finishers on both sides. Flat, bold cartoon look with busy parallax backgrounds, keyboard and touch controls. Also: versus fighter, beat them up, battle axe game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
 <style>
@@ -33,10 +44,12 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 #title{flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,48px)}
 #title h1{font-size:clamp(38px,8vw,92px);color:var(--paper);line-height:1.02;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
 #title p{display:inline-block;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:4px;margin:14px 0 0;font-size:20px;font-weight:700;max-width:25em}
-#title .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+#title .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+#title a{background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:4px;font-weight:700}
+#title a:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 </style>
 <section id="title" class="screen on"><div><h1>Severance<br>Package</h1><p>The robots took your job. You brought a battle axe.</p></div>
-<div class="row"><button class="go" id="start">Clock in</button></div></section>
+<div class="row"><button class="go" id="start">Clock in</button><a href="https://nerdygerdy.net/">More from Nerdy Gerdy</a></div></section>
 
 <style>
 #select{background:var(--sun);flex-direction:column;gap:16px;padding:clamp(16px,3vw,36px)}
