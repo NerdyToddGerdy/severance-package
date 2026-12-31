@@ -34,4 +34,11 @@ No build step. Open `index.html`, or serve the folder with `npx serve`.
 - `js/main.js`: rendering, menus, saves
 - `js/sound.js`: synthesized effects and music
 
-Unlocks are saved in the browser with `localStorage`.
+## Saving
+
+Unlocks, your fighter, difficulty and sound setting are saved in the browser with `localStorage`. So is your current run: fighter, difficulty, how far up the nine robots you are and how many continues you have used. **Continue run** on the title screen picks it up.
+
+- A run is saved until you clear all nine, give up on the continue countdown, or start a new one.
+- Quitting from the pause screen keeps the run.
+- Reload, close or quit a match after you have been hit and it counts as a continue.
+- The continue countdown carries on from where it was.

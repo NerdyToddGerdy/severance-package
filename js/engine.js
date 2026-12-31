@@ -15,7 +15,7 @@ const MOVES={light:{w:6,a:4,r:9,dmg:6,rng:0,p:['l0','l1']},heavy:{w:15,a:5,r:19,
 const set=(f,s)=>{f.st=s;f.t=0;f.hit=0};
 const open=f=>!['fall','down','rise','evade'].includes(f.st);
 const pitch=()=>LV[G.lv].a*(.78+G.rung*.065);
-function newMatch(){A=mk(ROSTER[G.pick],420,1,0);B=mk(BOTS[G.rung],780,-1,1);G.round=1;G.finished=0;newRound();show(null)}
+function newMatch(){A=mk(ROSTER[G.pick],420,1,0);B=mk(BOTS[G.rung],780,-1,1);G.round=1;G.finished=G.hurt=G.ended=0;keep();newRound();show(null)}
 function newRound(){for(const[f,x,s]of[[A,430,1],[B,770,-1]]){Object.assign(f,{x,y:0,vx:0,vy:0,face:s,hp:f.max,show:f.max,meter:Math.max(40,f.meter),slow:0,rot:0,combo:0,reel:0,in:{},cd:170,air:0});set(f,'idle')}G.shots=[];G.bits=[];G.pops=[];G.clock=60;G.mode='intro';G.t=0;G.cam=600;G.stop=G.freeze=0;clearIn()}
 function sparks(x,y,n,bot,p=1){for(let i=0;i<n;i++)G.bits.push({x,y,vx:(Math.random()-.5)*13*p,vy:-Math.random()*10*p-1,r:Math.random()*6,k:bot?(i%3):3+(i%2),l:38+Math.random()*30})}
 const pop=(s,x,y,c='#ffd23f',z=30)=>G.pops.push({s,x,y,c,z,l:46});
@@ -32,10 +32,11 @@ function hurt(f,o,dmg,kb,flat,mx,big){
   sparks(mx,FLOOR-145,flat?18:9,f.d.bot,flat?1.3:1);flat?(sfx.smash(),G.shake=12,G.hype=40):(sfx.hit(),f.d.bot&&sfx.clang(),G.shake=5);G.stop=flat?8:4;
   if(flat){f.vy=-8;f.y=-1;set(f,'fall')}else if(!stunned)set(f,'hurt');
   if(o.combo>1&&!o.cpu)pop(o.combo+' hits',f.x,FLOOR-270);else if(flat&&!winding)pop(['Clocked!','Denied!','Overruled!','Outsourced!'][Math.random()*4|0],f.x,FLOOR-262,o.cpu?'#fff6e6':'#ffd23f')}
+ if(!f.cpu)struck();
  if(f.hp<=0){if(guard)f.hp=1;else ko(f,o)}
 }
 function ko(f,o){f.hp=0;o.wins++;G.t=0;G.shots=[];G.hype=60;G.V=f;G.K=o;
- if(o.wins==2){G.mode='finish';set(f,'dizzy');f.vy=0;f.y=0;f.air=0;if(o.st!='idle'&&o.y>=0)set(o,'idle');clearIn();sfx.bell()}
+ if(o.wins==2){decided(o==A);G.mode='finish';set(f,'dizzy');f.vy=0;f.y=0;f.air=0;if(o.st!='idle'&&o.y>=0)set(o,'idle');clearIn();sfx.bell()}
  else{G.mode='ko';G.shake=16;G.stop=14;f.vy=-10;f.y=-1;set(f,'fall')}}
 const SHOT={carl:{v:13,dmg:4,n:3},june:{v:8,dmg:8,vy:-5,g:.28,slow:1},dale:{v:6.5,dmg:12,low:1,flat:1},priya:{v:11,dmg:8,reel:1},walt:{v:10,dmg:9},dev:{v:9,dmg:9,wob:.6},nadia:{v:8,dmg:10,vy:-6,g:.32},ledger:{v:8,dmg:7},promp:{v:6,dmg:7,wob:1},buzz:{v:7,dmg:8,vy:-7,g:.34},shred:{v:8.5,dmg:6,n:2},haul:{v:7,dmg:9,vy:-7,g:.36},perk:{v:8,dmg:7,vy:-3,g:.16},redline:{v:8.5,dmg:8},hold:{v:7.5,dmg:7,reel:1},model:{v:9,dmg:8,n:2}};
 const shoot=(f,x,y,vx,vy,s,wait,g=0)=>G.shots.push({k:f.d.id,o:f,x,y,vx,vy,g,s,t:0,wait});
