@@ -56,9 +56,9 @@ function portrait(el,d,full,o={}){const r=el.getBoundingClientRect(),q=Math.min(
 /* ---------- menus ---------- */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('sevpkg-'+k));localStorage.setItem('sevpkg-'+k,JSON.stringify(v))}catch{return null}};
 const U={w:0,f:0,b:0,p:0,...store('un')},free=d=>!d.ok||d.ok(U);
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id==id);document.body.classList.toggle('play',!id);$('corner').style.display=id?'none':'flex';size();if(id)$({title:'start',select:'pick',next:'fight',end:'e1',cont:'c1'}[id]).focus({preventScroll:true})}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id==id);document.body.classList.toggle('play',!id);$('corner').style.display=id?'none':'flex';size();if(id)$({title:saved()?'resume':'start',select:'pick',next:'fight',end:'e1',cont:'c1'}[id]).focus({preventScroll:true})}
 const moves=d=>{const m=SP[d.id],t=touch(),k=(a,b)=>t?a:b;return'<dl class="mv">'+[['Dodge',k('Tap Block on the red flash','Tap S on the red flash')],['Combo',k('Jab, Jab, Swing','J, J, K')],[d.sname||'Throw',k('Throw','L')],[m.rush.n,k('Forward twice, Jab','Forward twice, J')],[m.power.n,k('Hold Block, Swing','Hold S, press K')],[m.super.n,k('Full meter: hold Block, Throw','Full meter: hold S, press L')]].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')+'</dl>'};
-function toSelect(){G.mode='menu';if(!free(ROSTER[G.pick]))G.pick=0;show('select');cards()}
+function toSelect(){G.mode='menu';if(!free(ROSTER[G.pick]))G.pick=0;const r=saved();$('replaces').hidden=!r;if(r)$('replaces').textContent='A new run replaces your saved one against '+BOTS[r.rung].name+'.';show('select');cards()}
 const draws=()=>$('cards').querySelectorAll('canvas').forEach((e,i)=>portrait(e,ROSTER[i],0,{dark:!free(ROSTER[i])}));
 function cards(){$('cards').innerHTML=ROSTER.map((d,i)=>free(d)?`<button style="--c:${d.card}" aria-pressed="${i==G.pick}"><canvas></canvas><h3>${d.name}</h3><span>${d.job}</span><span><b>${d.wname}.</b> ${d.sname}.</span></button>`:`<button class="lock" style="--c:${d.card}" disabled><canvas></canvas><h3>Locked</h3><span>${d.lock}</span></button>`).join('');draws();
  $('cards').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{G.pick=i;store('pick',i);$('cards').querySelectorAll('button').forEach((q,j)=>q.setAttribute('aria-pressed',j==i));sfx.staple()});
@@ -66,13 +66,28 @@ function cards(){$('cards').innerHTML=ROSTER.map((d,i)=>free(d)?`<button style="
 function toNext(news){G.mode='menu';const d=BOTS[G.rung];$('ladder').innerHTML=BOTS.map((b,i)=>`<li class="${i<G.rung?'done':i==G.rung?'now':''}">${b.name}</li>`).join('');$('fname').textContent=d.name;$('fjob').textContent=d.job;$('fsay').textContent='“'+d.say+'”';$('fhint').textContent=d.hint;$('news').textContent=news||'';$('news').hidden=!news;$('mv').innerHTML=moves(ROSTER[G.pick]);show('next');$('next').scrollTop=0;portrait($('foe'),d,1)}
 let e1,e2;
 function endScreen(h,p,a,fa,b,fb,m=''){$('eh').textContent=h;$('ep').textContent=p;$('em').innerHTML=m;$('e1').textContent=a;$('e2').textContent=b;e1=fa;e2=fb;show('end')}
-function done(){const won=G.K==A;G.mode='over';if(won){const was=ROSTER.map(free),last=G.rung==BOTS.length-1;U.w++;if(G.finished)U.f++;if(last){U.b++;if(!G.continues)U.p++}store('un',U);const nw=ROSTER.filter((d,i)=>free(d)&&!was[i]).map(d=>d.name),news=nw.length?nw.join(' and ')+' unlocked':'';
+/* ---------- the saved run ---------- */
+// Written when a run starts, a match starts, you are first hit, a match is decided and on each tick of the continue countdown.
+const keep=x=>store('run',{pick:G.pick,lv:G.lv,rung:G.rung,con:G.continues,...x});
+const drop=()=>{G.ended=1;store('run',null)};
+function saved(){const r=store('run'),int=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;return r&&int(r.pick,ROSTER.length)&&free(ROSTER[r.pick])&&int(r.lv,LV.length)&&int(r.rung,BOTS.length)&&int(r.con,1e6)&&(r.down===undefined||int(r.down,11)&&r.down>0)?r:null}
+// Once you have been hit, leaving the match costs a continue, so reloading cannot buy a free retry.
+function struck(){if(!G.hurt){G.hurt=1;keep({hurt:1})}}
+// The result counts the moment the last round ends, not after the finisher.
+function decided(won){G.was=ROSTER.map(free);if(!won)return keep({down:10});const last=G.rung==BOTS.length-1;U.w++;if(last){U.b++;if(!G.continues)U.p++}store('un',U);last?drop():keep({rung:G.rung+1})}
+function resume(penalty){const r=saved();if(!r)return toTitle();G.pick=r.pick;G.lv=r.lv;G.rung=r.rung;G.continues=r.con;G.ended=0;
+ if(r.down){A=mk(ROSTER[G.pick],420,1,0);B=mk(BOTS[G.rung],780,-1,1);return countdown(r.down)}
+ const walked=penalty&&r.hurt;if(walked)G.continues++;keep();toNext(walked?'You left mid-fight. That counts as a continue.':'')}
+function countdown(n){G.mode='cont';G.left=n;keep({down:n});$('cq').textContent=B.d.name+' has your desk.';show('cont');count(n)}
+function done(){const won=G.K==A;G.mode='over';if(won){const was=G.was,last=G.rung==BOTS.length-1;if(G.finished){U.f++;store('un',U)}const nw=ROSTER.filter((d,i)=>free(d)&&!was[i]).map(d=>d.name),news=nw.length?nw.join(' and ')+' unlocked':'';
    if(last)endScreen('You got your job back',A.d.name+' cleared all nine robots with '+(G.continues?G.continues+(G.continues==1?' continue':' continues'):'no continues')+'. '+(news?news+'.':'HR has been notified.'),'Play again',()=>{G.rung=G.continues=0;toSelect()},'Title',toTitle);else{G.rung++;toNext(news)}}
- else{G.mode='cont';G.left=10;$('cq').textContent=B.d.name+' has your desk.';show('cont');count(10)}}
+ else countdown(10)}
 const count=n=>{$('num').textContent=n;tone(n<4?660:440,.16,'square',.09)};
-function contTick(ms){const was=Math.ceil(G.left);G.left-=ms/1000;const n=Math.ceil(G.left);tick++;if(n!=was&&n>0)count(n);const p=[...P.dizzy];p[0]+=Math.sin(tick*.06)*.2;portrait($('sad'),A.d,1,{right:1,ow:1,pose:p,t:tick});if(G.left<=0){sfx.sad();G.mode='over';endScreen('Position eliminated',B.d.name+' thanks you for your years of service.','Start over',()=>{G.rung=G.continues=0;toSelect()},'Title',toTitle)}}
-function toTitle(){G.mode='menu';G.rung=G.continues=0;show('title')}
-function setPause(p){paused=p;clearIn();if(p)endScreen('On break',touch()?'':'A D move, W jump, S block. J jab, K swing, L throw.','Back to work',()=>{setPause(false);show(null)},'Quit',()=>{paused=false;G.rung=G.continues=0;toSelect()},moves(A.d));else show(null)}
+function contTick(ms){const was=Math.ceil(G.left);G.left-=ms/1000;const n=Math.ceil(G.left);tick++;if(n!=was&&n>0){count(n);keep({down:n})}const p=[...P.dizzy];p[0]+=Math.sin(tick*.06)*.2;portrait($('sad'),A.d,1,{right:1,ow:1,pose:p,t:tick});if(G.left<=0){drop();sfx.sad();G.mode='over';endScreen('Position eliminated',B.d.name+' thanks you for your years of service.','Start over',()=>{G.rung=G.continues=0;toSelect()},'Title',toTitle)}}
+function titleButtons(){const r=saved();$('resume').hidden=!r;$('start').textContent=r?'New run':'Clock in';$('start').className=r?'alt':'go';
+ if(r)$('where').textContent=ROSTER[r.pick].name+' vs '+BOTS[r.rung].name+', robot '+(r.rung+1)+' of '+BOTS.length+', '+LV[r.lv].n}
+function toTitle(){G.mode='menu';G.rung=G.continues=0;titleButtons();show('title')}
+function setPause(p){paused=p;clearIn();if(p)endScreen('On break',(touch()?'':'A D move, W jump, S block. J jab, K swing, L throw. ')+(G.hurt&&A.wins<2&&B.wins<2?'Your run is saved, but quitting this fight now counts as a continue.':'Your run is saved.'),'Back to work',()=>{setPause(false);show(null)},'Quit',()=>{paused=false;toTitle()},moves(A.d));else show(null)}
 
 /* ---------- wiring ---------- */
 const wake=()=>{try{AC=AC||new AudioContext();AC.resume()}catch{}};
@@ -86,14 +101,14 @@ addEventListener('blur',()=>{clearIn();if(playing()&&!paused)setPause(true)});
 document.querySelectorAll('#pad button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>rel(b.dataset.k);b.oncontextmenu=e=>e.preventDefault()});
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 $('mute').onclick=e=>{toggleMute();e.target.blur()};$('pause').onclick=e=>{e.target.blur();if(playing())setPause(true)};
-$('start').onclick=()=>{sfx.bell();toSelect()};$('pick').onclick=()=>{G.rung=G.continues=0;toNext()};$('fight').onclick=newMatch;$('e1').onclick=()=>e1();$('e2').onclick=()=>e2();
+$('start').onclick=()=>{sfx.bell();toSelect()};$('resume').onclick=()=>{sfx.bell();resume(true)};$('pick').onclick=()=>{G.rung=G.continues=G.ended=0;keep();toNext()};$('fight').onclick=newMatch;$('e1').onclick=()=>e1();$('e2').onclick=()=>e2();
 $('c1').onclick=()=>{G.continues++;sfx.bell();newMatch()};$('c2').onclick=()=>{G.left=0};
 G.pick=ROSTER[store('pick')]?store('pick'):0;G.lv=LV[store('lv')??1]?store('lv')??1:1;if(store('mute'))toggleMute();
 function size(){const r=$('view').getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*q),h=Math.round(r.height*q);if(w&&h&&(cv.width!=w||cv.height!=h)){cv.width=w;cv.height=h}}
 const ro=new ResizeObserver(()=>{size();if($('select').classList.contains('on'))draws();if($('next').classList.contains('on'))portrait($('foe'),BOTS[G.rung],1)});ro.observe($('view'));
 let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const ms=Math.min(60,n-last);last=n;acc+=ms;while(acc>=1000/60){acc-=1000/60;if(G.mode=='menu')tick++;else if(playing()&&!paused)step()}if(G.mode=='cont')contTick(ms);music();if(cv.width&&!['over','cont'].includes(G.mode)&&!paused&&(G.mode!='menu'||$('title').classList.contains('on')))render()}
-const boot=d=>{if(d&&ROSTER[d.pick]&&BOTS[d.rung]){G.pick=d.pick;G.lv=d.lv;G.rung=d.rung;G.continues=d.con||0;if(d.on)toNext()}size();requestAnimationFrame(loop)};
-window.claude?.hot?.snapshot(()=>({pick:G.pick,rung:G.rung,lv:G.lv,con:G.continues,on:G.mode!='menu'||$('next').classList.contains('on')}));
+const boot=d=>{if(d&&ROSTER[d.pick]&&BOTS[d.rung]){G.pick=d.pick;G.lv=d.lv;G.rung=d.rung;G.continues=d.con||0;if(d.on)saved()?resume(false):toNext()}titleButtons();size();requestAnimationFrame(loop)};
+window.claude?.hot?.snapshot(()=>({pick:G.pick,rung:G.rung,lv:G.lv,con:G.continues,on:!G.ended&&(G.mode!='menu'||$('next').classList.contains('on'))}));
 $('corner').style.display='none';document.fonts?.ready.then(()=>{for(const k in stages)delete stages[k]});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
