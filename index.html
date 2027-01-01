@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Severance Package</title>
+<title>Severance Package: Free Browser Fighting Game</title>
+<link rel="canonical" href="https://nerdytoddgerdy.github.io/severance-package/">
 <meta name="description" content="A free browser fighting game. Pick a fired office worker with a medieval weapon and take on nine AI robots, best of three rounds each.">
+<meta property="og:site_name" content="Nerdy Gerdy Games">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Severance Package">
+<meta property="og:title" content="Severance Package: Free Browser Fighting Game">
 <meta property="og:description" content="The robots took your job. You brought a battle axe.">
 <meta property="og:url" content="https://nerdytoddgerdy.github.io/severance-package/">
 <meta property="og:image" content="https://nerdytoddgerdy.github.io/severance-package/og.jpg">
@@ -24,7 +26,17 @@ h1,h2,h3,.go{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;lin
 button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Severance Package",
+  "url": "https://nerdytoddgerdy.github.io/severance-package/",
+  "description": "A one-on-one fighting game. Pick a fired office worker with a medieval weapon and take on nine AI robots, best of three rounds each."
+}
+</script>
+</head><body>
 <style>
 #app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #view{flex:1;position:relative;min-height:0}
@@ -43,6 +55,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 <style>
 #title{flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,48px)}
 #title h1{font-size:clamp(38px,8vw,92px);color:var(--paper);line-height:1.02;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#title p.what{display:block;width:fit-content;font-size:16px;font-weight:500;margin-top:8px}
 #title p{display:inline-block;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:4px;margin:14px 0 0;font-size:20px;font-weight:700;max-width:25em}
 #title .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 #title a{background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:4px;font-weight:700}
@@ -51,7 +64,7 @@ button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 #resume[hidden]{display:none}
 #title a:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
 </style>
-<section id="title" class="screen on"><div><h1>Severance<br>Package</h1><p>The robots took your job. You brought a battle axe.</p></div>
+<section id="title" class="screen on"><div><h1>Severance <br>Package</h1><p>The robots took your job. You brought a battle axe.</p><p class="what">A one-on-one fighting game. Pick a fired office worker with a medieval weapon and take on nine AI robots, best of three rounds each.</p></div>
 <div class="row"><div class="run"><button class="go" id="resume" hidden>Continue run<small id="where"></small></button><button class="go" id="start">Clock in</button></div><a href="https://nerdygerdy.net/">More from Nerdy Gerdy</a></div></section>
 
 <style>
