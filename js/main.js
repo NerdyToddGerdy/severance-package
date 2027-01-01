@@ -50,8 +50,10 @@ function render(){const W=cv.width,ch=cv.height,c=X;VW=Math.max(520,Math.min(100
 function cover(c,W){const S=cv.height/H,vw=W/S,k=Math.max(1,vw/1100);c.setTransform(S*k,0,0,S*k,W/2-600*S*k,cv.height-H*S*k);const keep=VW;VW=1200;paintStage(c,0,600+(calm?0:Math.sin(tick*.006)*50));VW=keep;
  const tall=vw<620,z=tall?Math.min(1,vw/300):1.55,gap=tall?vw*.25:150;c.setTransform(S,0,0,S,0,0);const cx=tall?vw/2:vw*.66,b=calm?0:Math.sin(tick*.05)*.05,y=tall?465:520;
  for(const[d,x,s,p]of[[BOTS[0],cx+gap,-1,[-.3,1.9,2.4,-.5,.6,.3,.1,-.5,-.8,2.6]],[ROSTER[0],cx-gap,1,[.2+b,2.5+b,2.6+b,2,2.3,.75,.05,-.6,-.75,3.0+b*2]]]){c.beginPath();c.ellipse(x,y+10,80*z,13*z,0,0,7);c.fillStyle='#2b103066';c.fill();c.save();c.translate(x,y);c.scale(s*z,z);body(c,d,p,tick,{ow:d.bot});c.restore()}}
-function portrait(el,d,full,o={}){const r=el.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);if(!r.width)return;el.width=r.width*q;el.height=r.height*q;const c=el.getContext('2d'),s=full?Math.min(el.height/265,el.width/250):Math.min(el.height/180,el.width/190);c.translate(el.width/2-(full?-18*s:26*s),full?el.height-14*q:el.height+95*s);c.scale(full&&!o.right?-s:s,s);body(c,d,o.pose||P.idle,o.t||20,{ow:o.ow,unarmed:o.ow});
+function portrait(el,d,full,o={}){const r=el.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);if(!r.width)return;el.width=r.width*q;el.height=r.height*q;const c=el.getContext('2d'),s=full?Math.min(el.height/(o.tall||265),el.width/250):Math.min(el.height/180,el.width/190);c.translate(el.width/2-(full?(o.lead||-18)*s:26*s),full?el.height-14*q:el.height+95*s);c.scale(full&&!o.right?-s:s,s);body(c,d,o.pose||P.idle,o.t||20,{ow:o.ow,unarmed:o.ow});
  if(o.dark){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=INK;c.fillRect(0,0,el.width,el.height)}}
+
+const faceoff=()=>{portrait($('me'),ROSTER[G.pick],1,{right:1,lead:30,tall:300});portrait($('foe'),BOTS[G.rung],1,{tall:300})};
 
 /* ---------- menus ---------- */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('sevpkg-'+k));localStorage.setItem('sevpkg-'+k,JSON.stringify(v))}catch{return null}};
@@ -63,7 +65,7 @@ const draws=()=>$('cards').querySelectorAll('canvas').forEach((e,i)=>portrait(e,
 function cards(){$('cards').innerHTML=ROSTER.map((d,i)=>free(d)?`<button style="--c:${d.card}" aria-pressed="${i==G.pick}"><canvas></canvas><h3>${d.name}</h3><span>${d.job}</span><span><b>${d.wname}.</b> ${d.sname}.</span></button>`:`<button class="lock" style="--c:${d.card}" disabled><canvas></canvas><h3>Locked</h3><span>${d.lock}</span></button>`).join('');draws();
  $('cards').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{G.pick=i;store('pick',i);$('cards').querySelectorAll('button').forEach((q,j)=>q.setAttribute('aria-pressed',j==i));sfx.staple()});
  $('diff').innerHTML=LV.map((l,i)=>`<button aria-pressed="${i==G.lv}">${l.n}</button>`).join('');$('diff').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{G.lv=i;store('lv',i);$('diff').querySelectorAll('button').forEach((q,j)=>q.setAttribute('aria-pressed',j==i))})}
-function toNext(news){G.mode='menu';const d=BOTS[G.rung];$('ladder').innerHTML=BOTS.map((b,i)=>`<li class="${i<G.rung?'done':i==G.rung?'now':''}">${b.name}</li>`).join('');$('fname').textContent=d.name;$('fjob').textContent=d.job;$('fsay').textContent='“'+d.say+'”';$('fhint').textContent=d.hint;$('news').textContent=news||'';$('news').hidden=!news;$('mv').innerHTML=moves(ROSTER[G.pick]);show('next');$('next').scrollTop=0;portrait($('foe'),d,1)}
+function toNext(news){G.mode='menu';const d=BOTS[G.rung];$('ladder').innerHTML=BOTS.map((b,i)=>`<li class="${i<G.rung?'done':i==G.rung?'now':''}">${b.name}</li>`).join('');$('fname').textContent=d.name;$('fjob').textContent=d.job;$('fsay').textContent='“'+d.say+'”';$('fhint').textContent=d.hint;$('news').textContent=news||'';$('news').hidden=!news;$('mv').innerHTML=moves(ROSTER[G.pick]);show('next');$('next').scrollTop=0;faceoff()}
 let e1,e2;
 function endScreen(h,p,a,fa,b,fb,m=''){$('eh').textContent=h;$('ep').textContent=p;$('em').innerHTML=m;$('e1').textContent=a;$('e2').textContent=b;e1=fa;e2=fb;show('end')}
 /* ---------- the saved run ---------- */
@@ -105,7 +107,7 @@ $('start').onclick=()=>{sfx.bell();toSelect()};$('resume').onclick=()=>{sfx.bell
 $('c1').onclick=()=>{G.continues++;sfx.bell();newMatch()};$('c2').onclick=()=>{G.left=0};
 G.pick=ROSTER[store('pick')]?store('pick'):0;G.lv=LV[store('lv')??1]?store('lv')??1:1;if(store('mute'))toggleMute();
 function size(){const r=$('view').getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*q),h=Math.round(r.height*q);if(w&&h&&(cv.width!=w||cv.height!=h)){cv.width=w;cv.height=h}}
-const ro=new ResizeObserver(()=>{size();if($('select').classList.contains('on'))draws();if($('next').classList.contains('on'))portrait($('foe'),BOTS[G.rung],1)});ro.observe($('view'));
+const ro=new ResizeObserver(()=>{size();if($('select').classList.contains('on'))draws();if($('next').classList.contains('on'))faceoff()});ro.observe($('view'));
 let last=0,acc=0;
 function loop(n){requestAnimationFrame(loop);const ms=Math.min(60,n-last);last=n;acc+=ms;while(acc>=1000/60){acc-=1000/60;if(G.mode=='menu')tick++;else if(playing()&&!paused)step()}if(G.mode=='cont')contTick(ms);music();if(cv.width&&!['over','cont'].includes(G.mode)&&!paused&&(G.mode!='menu'||$('title').classList.contains('on')))render()}
 const boot=d=>{if(d&&ROSTER[d.pick]&&BOTS[d.rung]){G.pick=d.pick;G.lv=d.lv;G.rung=d.rung;G.continues=d.con||0;if(d.on)saved()?resume(false):toNext()}titleButtons();size();requestAnimationFrame(loop)};
